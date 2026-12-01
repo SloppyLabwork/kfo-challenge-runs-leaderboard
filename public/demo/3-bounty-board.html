@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bounty Board – design demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Special Elite", Georgia, serif; color: #2a1c10; min-height: 100vh; font-size: 17px;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 190px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 13px),
+      linear-gradient(#4a2f1c, #33200f);
+    background-attachment: fixed; }
+  a { color: inherit; text-decoration: none; }
+  .board { max-width: 1320px; margin: 0 auto; padding: 24px 20px 90px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px 30px; flex-wrap: wrap; margin-bottom: 26px; }
+  .logo { width: min(250px, 60vw); display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
+  h1 { font-family: "Rye", Georgia, serif; font-weight: 400; color: #f5e611; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1; text-shadow: 3px 3px 0 #b3410e, 5px 6px 0 rgba(0,0,0,.5); letter-spacing: .03em; }
+  .lede { color: #e5d3b0; margin-top: 8px; text-align: right; }
+  .head-right { margin-left: auto; text-align: right; }
+
+  .posters { list-style: none; display: grid; gap: 26px 22px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .poster { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; height: 100%; padding: 22px 16px 16px;
+    background: radial-gradient(ellipse at 30% 20%, #f4e6bd, #e2cc94 70%, #cfb57a); box-shadow: 0 6px 14px rgba(0,0,0,.55); border: 1px solid #a98d55;
+    transition: transform .15s; }
+  li:nth-child(3n+1) .poster { transform: rotate(-1.3deg); }
+  li:nth-child(3n+2) .poster { transform: rotate(.9deg); }
+  li:nth-child(5n) .poster { transform: rotate(1.8deg); }
+  .poster:hover, .poster:focus-visible { transform: rotate(0) scale(1.04); z-index: 2; outline: none; }
+  .poster::before { content: ""; position: absolute; top: 7px; left: 50%; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e9e9e9, #77736b 60%, #3d3a35); box-shadow: 0 2px 2px rgba(0,0,0,.5); }
+  .kicker { font-family: "Rye", Georgia, serif; font-size: 1.45rem; letter-spacing: .12em; color: #8a2a12; border-bottom: 3px double #8a2a12; padding: 0 10px 2px; margin-bottom: 12px; }
+  .house-icon { width: 40px; height: 40px; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+  .houses { display: inline-flex; gap: 8px; margin-bottom: 10px; }
+  .deck-name { font-size: 1.12rem; line-height: 1.25; font-weight: 700; flex: 1; display: flex; align-items: center; margin-bottom: 10px; }
+  .reward-label { font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: #6b5433; }
+  .reward { font-family: "Rye", Georgia, serif; font-size: 2rem; line-height: 1.1; color: #2a1c10; }
+  .held { margin-top: 4px; font-size: .95rem; color: #4d3a22; }
+  .held b { color: #8a2a12; }
+  .open .reward { font-size: 1.35rem; color: #8a2a12; padding: .32em 0; }
+
+  .top-poster { max-width: 520px; margin: 0 auto 34px; }
+  .top-poster .poster { transform: none !important; padding: 28px 22px 20px; border-width: 2px; }
+  .top-poster .kicker { font-size: 2rem; }
+  .top-poster .reward { font-size: 3rem; }
+  .top-poster .deck-name { font-size: 1.4rem; }
+
+  .submit { display: inline-block; margin-top: 34px; font-family: "Rye", Georgia, serif; font-size: 1.2rem; padding: 10px 26px; background: #8a2a12; color: #f4e6bd; box-shadow: 0 4px 8px rgba(0,0,0,.5); letter-spacing: .06em; }
+  .submit:hover { background: #a8361a; }
+  .center { text-align: center; }
+
+  /* Detail */
+  .sheet { max-width: 680px; margin: 0 auto; }
+  .back { color: #e5d3b0; display: inline-block; margin-bottom: 16px; }
+  .sheet .poster { transform: none !important; padding: 34px 28px 26px; }
+  .sheet .kicker { font-size: 2.2rem; }
+  .sheet .deck-name { font-size: 1.7rem; flex: none; }
+  .sheet .house-icon { width: 54px; height: 54px; }
+  .house-names { letter-spacing: .14em; text-transform: uppercase; font-size: .82rem; color: #6b5433; margin-bottom: 18px; }
+  .claims { list-style: none; width: 100%; border-top: 3px double #6b5433; }
+  .claim { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px 4px; border-bottom: 1px dashed #8d7448; text-align: left; }
+  .stamp { width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--m); color: var(--m); display: grid; place-items: center; font-family: "Rye", Georgia, serif; font-size: .6rem; letter-spacing: .03em; transform: rotate(-12deg); text-transform: uppercase; box-shadow: inset 0 0 0 2px #e2cc94, inset 0 0 0 3px var(--m); }
+  .claim .who { font-size: 1.35rem; font-weight: 700; }
+  .claim .when { font-size: .85rem; color: #6b5433; }
+  .claim .score { font-family: "Rye", Georgia, serif; font-size: 1.5rem; }
+  .claim.empty .who { color: #8d7448; font-weight: 400; font-style: italic; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<div class="board">
+  <header>
+    <a href="#/"><img class="logo" src="../img/kfo-logo.png" alt="KeyForge Online"></a>
+    <div class="head-right">
+      <h1>Bounty Hunt!</h1>
+      <p class="lede">Twenty decks. One bounty each. Longest run takes it.</p>
+    </div>
+  </header>
+  <div id="app"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+{ // Block scope, so the "top" binding below does not clash with window.top.
+  const { el, icons, wins, HOUSES, MEDALS, decks, top, deckHref } = KFO
+
+  function poster(deck, kicker) {
+    return el("a", { class: deck.leader ? "poster" : "poster open", href: deckHref(deck) },
+      el("span", { class: "kicker" }, kicker),
+      icons(deck),
+      el("span", { class: "deck-name" }, deck.name),
+      el("span", { class: "reward-label" }, deck.leader ? "Bounty stands at" : "No claimant"),
+      el("span", { class: "reward" }, deck.leader ? wins(deck.leader.wins) : "Open bounty"),
+      el("span", { class: "held" }, deck.leader ? ["Held by ", el("b", {}, deck.leader.player)] : "Be the first to claim it"),
+    )
+  }
+
+  function renderList(root) {
+    root.append(
+      el("div", { class: "top-poster" }, poster(top, "Highest Bounty")),
+      el("ol", { class: "posters" }, decks.map(deck => el("li", {}, poster(deck, "Bounty")))),
+      el("p", { class: "center" }, el("a", { class: "submit", href: "#/" }, "Claim a Bounty")),
+    )
+  }
+
+  function renderDetail(root, deck) {
+    root.append(el("div", { class: "sheet" },
+      el("a", { class: "back", href: "#/" }, "← Back to the board"),
+      el("div", { class: "poster" },
+        el("span", { class: "kicker" }, "Bounty"),
+        icons(deck),
+        el("p", { class: "house-names" }, deck.houses.map(house => HOUSES[house].name).join("  ·  ")),
+        el("h2", { class: "deck-name" }, deck.name),
+        el("ol", { class: "claims" }, MEDALS.map((medal, index) => {
+          const result = deck.results[index]
+          const colour = ["#9a6b00", "#5f6a75", "#8a4a1c"][index]
+          return el("li", { class: result ? "claim" : "claim empty", style: `--m:${colour}` },
+            el("span", { class: "stamp" }, medal),
+            el("span", {},
+              el("span", { class: "who" }, result ? result.player : "Unclaimed"),
+              result && el("div", { class: "when" }, `Claimed ${result.date}`)),
+            result && el("span", { class: "score" }, wins(result.wins)),
+          )
+        })),
+      ),
+      el("p", { class: "center" }, el("a", { class: "submit", href: deckHref(deck) }, "Claim this Bounty")),
+    ))
+  }
+
+  KFO.mount(renderList, renderDetail)
+}
+</script>
+</body>
+</html>

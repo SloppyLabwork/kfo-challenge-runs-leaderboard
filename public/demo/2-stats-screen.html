@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stats Screen – design demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Chakra Petch", "Segoe UI", sans-serif; color: #f2ece4; min-height: 100vh; font-size: 19px;
+    background:
+      linear-gradient(rgba(14,10,16,.86), rgba(14,10,16,.93)),
+      radial-gradient(ellipse 60% 50% at 50% 100%, #ff7a1a, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 15% 80%, #c22a12, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 85% 75%, #d9481a, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 10%, #d9b24a, transparent 70%),
+      #2a1612;
+    background-attachment: fixed; }
+  a { color: inherit; text-decoration: none; }
+  .screen { max-width: 1500px; margin: 0 auto; padding: 22px 28px 90px; text-shadow: 0 2px 3px rgba(0,0,0,.8); }
+  .logo { width: 210px; display: block; margin-bottom: 20px; }
+  .house-icon { width: 34px; height: 34px; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+  .houses { display: inline-flex; gap: 9px; flex-shrink: 0; }
+  .chain { width: 1em; height: 1em; vertical-align: -.12em; margin: 0 .25em; }
+
+  .best { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-weight: 500; margin-bottom: 8px; letter-spacing: .02em; }
+  .best .house-icon { width: 44px; height: 44px; }
+  .best-by { text-align: center; color: #f5d95a; margin-bottom: 34px; letter-spacing: .04em; }
+
+  .decks { list-style: none; display: grid; gap: 2px 50px; max-width: 1340px; margin: 0 auto; }
+  @media (min-width: 1040px) { .decks { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(10, auto); grid-auto-flow: column; } }
+  .deck { display: grid; grid-template-columns: 5.6em auto 1fr; align-items: center; gap: 4px 16px; padding: 6px 10px; border: 1px solid transparent; }
+  .deck:hover, .deck:focus-visible { border-color: rgba(245,217,90,.7); background: rgba(0,0,0,.35); outline: none; }
+  .score { text-align: right; white-space: nowrap; }
+  .score.na { color: rgba(242,236,228,.45); }
+  .deck-name { font-size: 1.25rem; letter-spacing: .02em; line-height: 1.2; }
+  .holder { grid-column: 3; color: #f5d95a; font-size: .88rem; letter-spacing: .05em; text-transform: uppercase; margin-top: -4px; }
+  .deck:not(:has(.holder)) .deck-name { padding: .55em 0; }
+
+  .menu { text-align: center; margin-top: 34px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .menu a { font-size: 1.7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 18px; }
+  .menu a:hover { color: #f5d95a; }
+
+  /* Detail */
+  .title { text-align: center; font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 600; letter-spacing: .03em; margin: 10px 0 14px; }
+  .title-houses { display: flex; justify-content: center; gap: 26px; flex-wrap: wrap; margin-bottom: 36px; }
+  .named { display: inline-flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .08em; font-size: .95rem; }
+  .named .house-icon { width: 46px; height: 46px; }
+  .places { list-style: none; max-width: 760px; margin: 0 auto; display: grid; gap: 4px; }
+  .place { display: grid; grid-template-columns: 4.5em 6em 1fr auto; gap: 16px; align-items: baseline; padding: 12px 14px; border-bottom: 1px solid rgba(242,236,228,.18); font-size: 1.35rem; }
+  .place .medal { color: var(--m); font-weight: 700; letter-spacing: .08em; }
+  .place .date { color: rgba(242,236,228,.5); font-size: .9rem; }
+  .place.empty { color: rgba(242,236,228,.45); }
+  @media (max-width: 620px) { .place { grid-template-columns: 3.4em 1fr; font-size: 1.1rem; } .place .date { grid-column: 2; } .deck { grid-template-columns: 4.6em auto 1fr; gap: 4px 10px; } .house-icon { width: 26px; height: 26px; } }
+</style>
+</head>
+<body>
+<div class="screen">
+  <a href="#/"><img class="logo" src="../img/kfo-logo.png" alt="KeyForge Online"></a>
+  <div id="app"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+{ // Block scope, so the "top" binding below does not clash with window.top.
+  const { el, icons, icon, HOUSES, decks, top, deckHref } = KFO
+
+  // The chain icon the game puts between the count and "win".
+  function chain() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+    svg.setAttribute("viewBox", "0 0 24 24")
+    svg.setAttribute("class", "chain")
+    svg.setAttribute("aria-hidden", "true")
+    svg.innerHTML = '<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M10.5 13.5a4 4 0 0 0 5.7 0l3.3-3.3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-3.3 3.3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></g>'
+    return svg
+  }
+  const score = count => [String(count), chain(), "win"]
+
+  function renderList(root) {
+    root.append(
+      el("a", { class: "best", href: deckHref(top) },
+        el("span", {}, "BEST: ", score(top.leader.wins)), icons(top), el("span", {}, top.name)),
+      el("p", { class: "best-by" }, `HELD BY ${top.leader.player.toUpperCase()}`),
+      el("ol", { class: "decks" }, decks.map(deck =>
+        el("li", {}, el("a", { class: "deck", href: deckHref(deck) },
+          deck.leader ? el("span", { class: "score" }, score(deck.leader.wins)) : el("span", { class: "score na" }, "N/A"),
+          icons(deck),
+          el("span", { class: "deck-name" }, deck.name),
+          deck.leader && el("span", { class: "holder" }, deck.leader.player),
+        )))),
+      el("div", { class: "menu" }, el("a", { href: "#/" }, "Submit a Run")),
+    )
+  }
+
+  function renderDetail(root, deck) {
+    root.append(
+      el("h2", { class: "title" }, deck.name),
+      el("div", { class: "title-houses" }, deck.houses.map(house =>
+        el("span", { class: "named" }, icon(house), HOUSES[house].name))),
+      el("ol", { class: "places" }, ["1ST", "2ND", "3RD"].map((label, index) => {
+        const result = deck.results[index]
+        const colour = ["#f5d95a", "#d5dbe2", "#d99558"][index]
+        return el("li", { class: result ? "place" : "place empty", style: `--m:${colour}` },
+          el("span", { class: "medal" }, label),
+          result ? el("span", {}, score(result.wins)) : el("span", {}, "N/A"),
+          el("span", {}, result ? result.player : "Unclaimed"),
+          result && el("span", { class: "date" }, result.date),
+        )
+      })),
+      el("div", { class: "menu" },
+        el("a", { href: deckHref(deck) }, "Submit a Run"),
+        el("a", { href: "#/" }, "Back")),
+    )
+  }
+
+  KFO.mount(renderList, renderDetail)
+}
+</script>
+</body>
+</html>

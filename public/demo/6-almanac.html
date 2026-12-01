@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Almanac – design demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Inter", "Segoe UI", sans-serif; background: #f5f2ea; color: #1d1b17; min-height: 100vh; font-size: 16px; }
+  a { color: inherit; text-decoration: none; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 26px 22px 90px; }
+  .masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; border-bottom: 3px solid #1d1b17; padding-bottom: 14px; margin-bottom: 4px; }
+  .masthead h1 { font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: clamp(2rem, 5.5vw, 3.6rem); line-height: .95; letter-spacing: -.02em; }
+  .masthead p { color: #6a655a; font-size: .92rem; max-width: 34ch; text-align: right; }
+  .strip { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #1d1b17; padding: 7px 0; margin-bottom: 26px; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: #6a655a; }
+  .strip a { color: #b3410e; font-weight: 600; }
+  .strip a:hover { text-decoration: underline; }
+  .house-icon { width: 22px; height: 22px; display: block; }
+  .houses { display: inline-flex; gap: 4px; flex-shrink: 0; }
+
+  .cols { display: grid; gap: 34px; }
+  @media (min-width: 940px) { .cols { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } .panel { position: sticky; top: 20px; } }
+  /* On narrow screens the panel is a separate page: show one or the other. */
+  @media (max-width: 939px) { body.is-detail .index { display: none; } body:not(.is-detail) .panel { display: none; } }
+
+  .index h2, .label { font-size: .76rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #6a655a; margin-bottom: 8px; }
+  .rows { list-style: none; border-top: 1px solid #cfc8b6; }
+  .row { display: grid; grid-template-columns: 1.8em auto 1fr auto 2.2em; gap: 10px; align-items: center; padding: 9px 8px; border-bottom: 1px solid #cfc8b6; }
+  .row:hover { background: #ece7d9; }
+  .row[aria-current="true"] { background: #1d1b17; color: #f5f2ea; }
+  .no { color: #9a9486; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .name { font-family: "Fraunces", Georgia, serif; font-weight: 500; font-size: 1.06rem; line-height: 1.2; }
+  .holder { font-size: .88rem; color: #6a655a; text-align: right; overflow-wrap: anywhere; }
+  .row[aria-current="true"] .holder, .row[aria-current="true"] .no { color: #cfc8b6; }
+  .w { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 1.3rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .row.open .holder { font-style: italic; }
+
+  .panel { background: #fffdf7; border: 1px solid #1d1b17; padding: 26px 26px 24px; box-shadow: 6px 6px 0 #1d1b17; }
+  .back { display: none; color: #b3410e; font-weight: 600; margin-bottom: 14px; font-size: .92rem; }
+  @media (max-width: 939px) { .back { display: inline-block; } }
+  .panel h2 { font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.02; letter-spacing: -.01em; margin-bottom: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid #cfc8b6; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; font-weight: 500; }
+  .tag .house-icon { width: 28px; height: 28px; }
+  .places { list-style: none; }
+  .place { display: grid; grid-template-columns: 3.2em 1fr; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #cfc8b6; }
+  .figure { font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: 2.9rem; line-height: 1; text-align: center; color: var(--m); }
+  .place .medal { font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--m); }
+  .place .who { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 1.3rem; line-height: 1.2; }
+  .place .meta { color: #6a655a; font-size: .86rem; }
+  .place.empty .figure { color: #cfc8b6; }
+  .place.empty .who { color: #9a9486; font-weight: 500; font-style: italic; font-size: 1.05rem; }
+  .submit { display: block; text-align: center; margin-top: 20px; padding: 11px; background: #b3410e; color: #fffdf7; font-weight: 600; }
+  .submit:hover { background: #8f330a; }
+  .note { margin-top: 12px; font-size: .82rem; color: #6a655a; text-align: center; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="masthead">
+    <h1>The Challenge Run Almanac</h1>
+    <p>Record runs for all twenty decks in the KeyForge Online demo, as verified by the moderators.</p>
+  </div>
+  <div class="strip"><span id="strip-top"></span><a href="#/">Submit a result &rarr;</a></div>
+  <div id="app"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+{ // Block scope, so the "top" binding below does not clash with window.top.
+  const { el, icons, icon, wins, HOUSES, MEDALS, decks, top, deckHref } = KFO
+
+  document.getElementById("strip-top").textContent =
+    `Highest bounty: ${top.leader.player}, ${wins(top.leader.wins)} with ${top.name}`
+
+  // List and deck share one screen here. With no deck chosen, the panel
+  // shows the highest bounty.
+  function render(root, selected) {
+    const deck = selected || top
+    root.append(el("div", { class: "cols" },
+      el("section", { class: "index" },
+        el("h2", {}, "The twenty decks"),
+        el("ol", { class: "rows" }, decks.map((item, index) =>
+          el("li", {}, el("a", {
+            class: item.leader ? "row" : "row open",
+            href: deckHref(item),
+            "aria-current": item === deck ? "true" : null,
+          },
+            el("span", { class: "no" }, String(index + 1).padStart(2, "0")),
+            icons(item),
+            el("span", { class: "name" }, item.name),
+            el("span", { class: "holder" }, item.leader ? item.leader.player : "Unclaimed"),
+            el("span", { class: "w" }, item.leader ? String(item.leader.wins) : "–"),
+          ))))),
+      el("aside", { class: "panel" },
+        el("a", { class: "back", href: "#/" }, "← All decks"),
+        el("p", { class: "label" }, deck === top ? "Highest bounty" : "Deck record"),
+        el("h2", {}, deck.name),
+        el("div", { class: "tags" }, deck.houses.map(house =>
+          el("span", { class: "tag" }, icon(house), HOUSES[house].name))),
+        el("ol", { class: "places" }, MEDALS.map((medal, index) => {
+          const result = deck.results[index]
+          const colour = ["#a47800", "#6c7682", "#9a5a2a"][index]
+          return el("li", { class: result ? "place" : "place empty", style: `--m:${colour}` },
+            el("span", { class: "figure" }, result ? String(result.wins) : "–"),
+            el("div", {},
+              el("div", { class: "medal" }, medal),
+              el("div", { class: "who" }, result ? result.player : "Unclaimed"),
+              result && el("div", { class: "meta" }, `${wins(result.wins)} · ${result.date}`)),
+          )
+        })),
+        el("a", { class: "submit", href: deckHref(deck) }, "Submit a result for this deck"),
+        el("p", { class: "note" }, "Ties go to the earlier run."),
+      ),
+    ))
+  }
+
+  // Side by side, picking a deck should leave the list where it is.
+  KFO.mount(root => render(root, null), (root, deck) => render(root, deck), {
+    keepScroll: () => window.matchMedia("(min-width: 940px)").matches,
+  })
+}
+</script>
+</body>
+</html>

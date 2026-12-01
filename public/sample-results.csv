@@ -1,0 +1,13 @@
+Timestamp,Player Name,Deck,Wins,Proof,Verified
+11/24/2026 18:02:11,SampleArchon,"Ozmund, Wicked Thief",3,https://example.com/proof/1,TRUE
+11/24/2026 19:40:53,KeyCharger,"Ozmund, Wicked Thief",5,https://example.com/proof/2,TRUE
+11/25/2026 08:15:00,SampleArchon,"Ozmund, Wicked Thief",5,,TRUE
+11/25/2026 09:30:27,AemberGoblin,"Ozmund, Wicked Thief",2,,TRUE
+11/25/2026 12:11:42,KeyCharger,The Onyx Pilgrim,7,https://example.com/proof/3,TRUE
+11/26/2026 21:05:19,NiffleFan,The Onyx Pilgrim,4,,TRUE
+11/27/2026 10:44:08,AemberGoblin,The Knight that Outwits the Moon,6,,TRUE
+11/27/2026 14:20:36,NiffleFan,"Drezzin ""Dead Sync"" Mossbeard",1,,TRUE
+11/28/2026 16:58:02,SampleArchon,Sir Hurgrid Grimlash,4,,TRUE
+11/29/2026 11:12:45,KeyCharger,"Nim ""Lava Ball"" Fullmoon",3,,TRUE
+11/30/2026 20:31:14,NiffleFan,"Ozmund, Wicked Thief",9,,FALSE
+12/1/2026 07:48:50,AemberGoblin,Quillax the Gallantly Fuzzy,2,,
