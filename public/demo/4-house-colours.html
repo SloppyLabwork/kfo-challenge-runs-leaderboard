@@ -19,6 +19,14 @@
   .house-icon { width: 30px; height: 30px; display: block; }
   .houses { display: inline-flex; gap: 6px; }
 
+  .countdown { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding: 12px 14px 12px 20px; margin-bottom: 14px; border-radius: 14px; background: #181b25; border: 1px solid #262a38; }
+  .cd-label { font-size: .76rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #f5e611; }
+  .cd-label small { display: block; margin-top: 3px; font-size: .82rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: #9aa0b4; }
+  .units { display: flex; gap: 8px; }
+  .unit { min-width: 64px; padding: 7px 8px 6px; border-radius: 10px; background: #0e1016; text-align: center; }
+  .unit b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .unit span { font-size: .6rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #9aa0b4; }
+  @media (max-width: 560px) { .unit { min-width: 52px; } }
   .hero { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; gap: 12px 30px; align-items: center; padding: 28px 30px; border-radius: 20px; margin-bottom: 22px; background: var(--grad); }
   .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(14,16,22,.88) 30%, rgba(14,16,22,.45)); }
   .hero > * { position: relative; z-index: 1; }
@@ -75,12 +83,13 @@
     <h1>Challenge Run Leaderboard</h1>
     <a class="submit" href="#/">Submit a result</a>
   </header>
+  <div class="countdown" id="timer"></div>
   <div id="app"></div>
 </div>
 <script src="shared.js"></script>
 <script>
 { // Block scope, so the "top" binding below does not clash with window.top.
-  const { el, icons, icon, wins, HOUSES, MEDALS, decks, top, deckHref } = KFO
+  const { el, icons, icon, wins, pad, HOUSES, MEDALS, decks, top, deckHref } = KFO
 
   const gradient = deck =>
     `--grad:linear-gradient(90deg, ${deck.houses.map(house => HOUSES[house].color).join(", ")})`
@@ -157,6 +166,17 @@
       el("p", { class: "center" }, el("a", { class: "submit", href: deckHref(deck) }, "Submit a result for this deck")),
     )
   }
+
+  KFO.countdown(document.getElementById("timer"), time => {
+    const date = time.endDate.toLocaleDateString(undefined, { dateStyle: "long" })
+    const unit = (value, label) => el("div", { class: "unit" }, el("b", {}, pad(value)), el("span", {}, label))
+    return [
+      el("div", { class: "cd-label" }, time.ended ? "The challenge has ended" : "Time left to submit",
+        el("small", {}, `${time.ended ? "Closed" : "Closes"} ${date}`)),
+      el("div", { class: "units" },
+        unit(time.days, "Days"), unit(time.hours, "Hours"), unit(time.minutes, "Min"), unit(time.seconds, "Sec")),
+    ]
+  })
 
   KFO.mount(renderList, renderDetail)
 }

@@ -15,6 +15,7 @@
   .masthead p { color: #6a655a; font-size: .92rem; max-width: 34ch; text-align: right; }
   .strip { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #1d1b17; padding: 7px 0; margin-bottom: 26px; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: #6a655a; }
   .strip a { color: #b3410e; font-weight: 600; }
+  .strip b { color: #1d1b17; font-weight: 600; font-variant-numeric: tabular-nums; }
   .strip a:hover { text-decoration: underline; }
   .house-icon { width: 22px; height: 22px; display: block; }
   .houses { display: inline-flex; gap: 4px; flex-shrink: 0; }
@@ -62,13 +63,13 @@
     <h1>The Challenge Run Almanac</h1>
     <p>Record runs for all twenty decks in the KeyForge Online demo, as verified by the moderators.</p>
   </div>
-  <div class="strip"><span id="strip-top"></span><a href="#/">Submit a result &rarr;</a></div>
+  <div class="strip"><span id="strip-top"></span><span id="timer"></span><a href="#/">Submit a result &rarr;</a></div>
   <div id="app"></div>
 </div>
 <script src="shared.js"></script>
 <script>
 { // Block scope, so the "top" binding below does not clash with window.top.
-  const { el, icons, icon, wins, HOUSES, MEDALS, decks, top, deckHref } = KFO
+  const { el, icons, icon, wins, pad, HOUSES, MEDALS, decks, top, deckHref } = KFO
 
   document.getElementById("strip-top").textContent =
     `Highest bounty: ${top.leader.player}, ${wins(top.leader.wins)} with ${top.name}`
@@ -114,6 +115,10 @@
       ),
     ))
   }
+
+  KFO.countdown(document.getElementById("timer"), time => time.ended
+    ? "Submissions are closed"
+    : ["Submissions close in ", el("b", {}, `${time.days} d ${pad(time.hours)} h ${pad(time.minutes)} m ${pad(time.seconds)} s`)])
 
   // Side by side, picking a deck should leave the list where it is.
   KFO.mount(root => render(root, null), (root, deck) => render(root, deck), {

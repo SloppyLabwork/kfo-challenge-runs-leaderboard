@@ -42,6 +42,7 @@ Settings live in [`leaderboard.config.js`](leaderboard.config.js). Each can be o
 | `resultsSheet` | `VITE_RESULTS_SHEET` | `RESULTS_SHEET` | Name of the responses tab |
 | `formUrl` | `VITE_FORM_URL` | `FORM_URL` | Link to the submission form |
 | `formDeckEntryId` | `VITE_FORM_DECK_ENTRY_ID` | `FORM_DECK_ENTRY_ID` | Optional. The form's entry ID for the deck question, e.g. `entry.123456789`, so links from a deck's page pre-select that deck |
+| `challengeEndsAt` | `VITE_CHALLENGE_ENDS_AT` | `CHALLENGE_ENDS_AT` | When submissions close, e.g. `2026-12-15T23:59:59-05:00`. The header counts down to it. Leave empty for no countdown |
 
 While `sheetId` is empty the site shows bundled sample data with a banner saying so. While `formUrl` is empty the submit buttons are hidden.
 

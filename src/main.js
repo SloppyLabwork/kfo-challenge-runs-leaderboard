@@ -4,6 +4,7 @@ import { DECKS } from "./decks.js"
 import { fetchResultsCsv } from "./fetchSheetData.js"
 import { parseResults, buildLeaderboard, findTopResult } from "./leaderboard.js"
 import { renderList, renderDetail, renderNotFound, renderMessage } from "./render.js"
+import { startCountdown } from "./countdown.js"
 
 const content = document.getElementById("content")
 const titleElement = document.getElementById("site-title")
@@ -40,6 +41,7 @@ async function initialize() {
     titleElement.textContent = config.title
     document.title = config.title
     sampleBanner.hidden = Boolean(config.sheetId)
+    startCountdown(document.getElementById("countdown"), config.challengeEndsAt)
     show(renderMessage("Loading results…"))
 
     try {

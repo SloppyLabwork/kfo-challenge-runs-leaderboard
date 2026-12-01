@@ -14,5 +14,6 @@ export const config = {
     resultsSheet: pick(env.VITE_RESULTS_SHEET, defaults.resultsSheet),
     formUrl: pick(env.VITE_FORM_URL, defaults.formUrl),
     formDeckEntryId: pick(env.VITE_FORM_DECK_ENTRY_ID, defaults.formDeckEntryId),
+    challengeEndsAt: pick(env.VITE_CHALLENGE_ENDS_AT, defaults.challengeEndsAt),
     columns: defaults.columns,
 }

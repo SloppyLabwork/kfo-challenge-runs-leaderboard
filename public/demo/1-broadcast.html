@@ -45,6 +45,10 @@
   .wordmark span { display: block; font-size: clamp(3rem, 7vw, 6.4rem); }
   .wordmark .w1 { color: #f5e611; }
   .wordmark .w2 { color: #f7941d; margin-right: -.2em; }
+  .timer { position: fixed; left: 26px; bottom: 26px; z-index: 1; padding: 8px 20px 6px; background: #4b4b57; border: 1px solid rgba(255,255,255,.85); text-align: center; }
+  .timer b { display: block; font-size: clamp(1.7rem, 3.4vw, 2.9rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  .timer span { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+  @media (max-width: 620px) { .timer { left: 10px; bottom: 50px; padding: 5px 10px 3px; } }
   .submit { display: inline-block; margin-top: 30px; padding: 8px 26px; background: #f5e611; color: #1b1b2f; font-weight: 600; border-radius: 4px; }
   .center { text-align: center; }
 
@@ -69,6 +73,7 @@
 <div class="band b1"></div><div class="band b2"></div><div class="band b3"></div>
 <div class="band b4"></div><div class="band b5"></div><div class="band b6"></div>
 <div class="wordmark" aria-hidden="true"><span class="w1">Bounty</span><span class="w2">Hunt!</span></div>
+<div class="timer" id="timer"></div>
 <div class="stage">
   <div class="top">
     <a href="#/"><img class="logo" src="../img/kfo-logo.png" alt="KeyForge Online"></a>
@@ -79,7 +84,7 @@
 <script src="shared.js"></script>
 <script>
 { // Block scope, so the "top" binding below does not clash with window.top.
-  const { el, icons, icon, wins, HOUSES, MEDALS, decks, top, deckHref } = KFO
+  const { el, icons, icon, wins, pad, HOUSES, MEDALS, decks, top, deckHref } = KFO
 
   document.getElementById("bounty").append(
     el("h2", {}, "Highest Bounty"),
@@ -120,6 +125,10 @@
       el("a", { class: "submit", href: deckHref(deck) }, "Submit a result for this deck"),
     ))
   }
+
+  KFO.countdown(document.getElementById("timer"), time => time.ended
+    ? [el("b", {}, "00:00:00"), el("span", {}, "Challenge ended")]
+    : [el("b", {}, `${time.days}d ${pad(time.hours)}:${pad(time.minutes)}:${pad(time.seconds)}`), el("span", {}, "Left to submit")])
 
   KFO.mount(renderList, renderDetail)
 }

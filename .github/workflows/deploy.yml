@@ -34,6 +34,7 @@ jobs:
           VITE_RESULTS_SHEET: ${{ vars.RESULTS_SHEET }}
           VITE_FORM_URL: ${{ vars.FORM_URL }}
           VITE_FORM_DECK_ENTRY_ID: ${{ vars.FORM_DECK_ENTRY_ID }}
+          VITE_CHALLENGE_ENDS_AT: ${{ vars.CHALLENGE_ENDS_AT }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

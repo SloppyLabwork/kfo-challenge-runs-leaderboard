@@ -21,6 +21,11 @@ export default {
     // When set, submit links on a deck's page pre-select that deck in the form.
     formDeckEntryId: "",
 
+    // When submissions close, as an ISO 8601 date and time with a UTC offset,
+    // e.g. "2026-12-15T23:59:59-05:00". The header counts down to it. Leave
+    // empty for no countdown.
+    challengeEndsAt: "2026-12-15T23:59:59Z",
+
     // Column headers in the results tab. Matching ignores case and
     // surrounding spaces. Only "proof" is optional.
     columns: {

@@ -108,6 +108,25 @@ a {
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
+.title-block {
+    margin-left: auto;
+    text-align: right;
+}
+
+#countdown {
+    margin-top: 6px;
+    color: var(--color-text-muted);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+#countdown b {
+    color: var(--color-yellow);
+    font-weight: 600;
+    font-size: 1.3rem;
+    font-variant-numeric: tabular-nums;
+    margin-left: 6px;
+}
+
 .view {
     background: rgba(27, 27, 47, 0.88);
     border: 1px solid var(--color-border);

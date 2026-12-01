@@ -61,6 +61,35 @@ window.KFO = (() => {
         null,
     )
 
+    // When submissions close. A placeholder two weeks out from when the demos
+    // were made; the real site reads this from its config.
+    const CHALLENGE_ENDS_AT = "2026-12-15T23:59:59Z"
+
+    /**
+     * Keep `node` showing the time left, redrawn every second. `format`
+     * gets { ended, days, hours, minutes, seconds, endDate } and returns
+     * the text or nodes to show.
+     */
+    function countdown(node, format) {
+        const end = Date.parse(CHALLENGE_ENDS_AT)
+        function tick() {
+            const total = Math.max(0, Math.floor((end - Date.now()) / 1000))
+            node.replaceChildren(...[format({
+                ended: total === 0,
+                days: Math.floor(total / 86400),
+                hours: Math.floor(total / 3600) % 24,
+                minutes: Math.floor(total / 60) % 60,
+                seconds: total % 60,
+                endDate: new Date(end),
+            })].flat())
+            return total === 0
+        }
+        if (tick()) return
+        const timer = setInterval(() => { if (tick()) clearInterval(timer) }, 1000)
+    }
+
+    const pad = count => String(count).padStart(2, "0")
+
     const DESIGNS = [
         ["1-broadcast.html", "Broadcast"],
         ["2-stats-screen.html", "Stats Screen"],
@@ -150,7 +179,7 @@ window.KFO = (() => {
     return {
         HOUSES, decks, top, DESIGNS, IMG,
         MEDALS: ["Gold", "Silver", "Bronze"],
-        el, icon, icons, wins, mount,
+        el, icon, icons, wins, mount, countdown, pad,
         deckHref: deck => `#/deck/${deck.id}`,
     }
 })()
