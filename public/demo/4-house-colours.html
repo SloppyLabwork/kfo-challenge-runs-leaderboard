@@ -73,7 +73,29 @@
   .step.empty .block b { color: #3a4054; }
   .step:nth-child(1) { order: 2; } .step:nth-child(2) { order: 1; } .step:nth-child(3) { order: 3; }
   .center { text-align: center; }
-  @media (max-width: 560px) { .hero { grid-template-columns: 1fr; } .big { text-align: left; } .podium { gap: 8px; } .block b { font-size: 1.9rem; } }
+  .step a.name:hover { color: #f5e611; }
+
+  /* Players */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 44px 0 14px; }
+  .section-head h2 { font-size: 1.4rem; font-weight: 700; }
+  .section-head span { color: #9aa0b4; font-size: .9rem; }
+  .table { list-style: none; border-radius: 14px; background: #181b25; border: 1px solid #262a38; overflow: hidden; }
+  .prow { display: grid; grid-template-columns: 3em 1fr auto 5.5em; gap: 14px; align-items: center; padding: 11px 18px; border-top: 1px solid #262a38; }
+  li:first-child > .prow { border-top: none; }
+  .prow:hover, .prow:focus-visible { background: #1f2330; outline: none; }
+  .prow .rank { font-weight: 800; color: #6f7590; font-variant-numeric: tabular-nums; }
+  .prow.medalist .rank { color: #f5e611; }
+  .prow .pname { font-weight: 600; overflow-wrap: anywhere; }
+  .prow .claimed { color: #9aa0b4; font-size: .88rem; }
+  .prow .ptotal { text-align: right; font-size: 1.3rem; font-weight: 800; }
+  .prow .ptotal span { font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #9aa0b4; margin-left: 4px; }
+  .pager { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; color: #9aa0b4; font-size: .9rem; }
+  .pager button { padding: 7px 16px; border-radius: 999px; background: #181b25; border: 1.5px solid #262a38; font-weight: 600; }
+  .pager button:hover:not(:disabled) { border-color: #f5e611; }
+  .pager button:disabled { opacity: .35; cursor: default; }
+  .medal-pill { align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #0e1016; background: var(--m); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  @media (max-width: 560px) { .prow { grid-template-columns: 2.2em 1fr auto; } .prow .claimed { display: none; } .hero { grid-template-columns: 1fr; } .big { text-align: left; } .podium { gap: 8px; } .block b { font-size: 1.9rem; } }
 </style>
 </head>
 <body>
@@ -89,7 +111,9 @@
 <script src="shared.js"></script>
 <script>
 { // Block scope, so the "top" binding below does not clash with window.top.
-  const { el, icons, icon, wins, pad, HOUSES, MEDALS, decks, top, deckHref } = KFO
+  const { el, icons, icon, wins, pad, HOUSES, MEDALS, decks, players, topPlayer, deckHref, playerHref, decksClaimed, pagedPlayers } = KFO
+  const MEDAL_COLOURS = ["#f2c230", "#c9d1d9", "#d08a4e"]
+  const CHAMPION_GRADIENT = "--grad:linear-gradient(90deg, #f5e611, #f7941d, #d6337f)"
 
   const gradient = deck =>
     `--grad:linear-gradient(90deg, ${deck.houses.map(house => HOUSES[house].color).join(", ")})`
@@ -130,21 +154,29 @@
 
     fill()
     root.append(
-      el("a", { class: "hero", href: deckHref(top), style: gradient(top) },
+      el("a", { class: "hero", href: playerHref(topPlayer.name), style: CHAMPION_GRADIENT },
         el("div", {},
           el("p", { class: "eyebrow" }, "Highest bounty"),
-          el("h2", {}, top.name),
-          icons(top),
-          el("p", { class: "by" }, `Held by ${top.leader.player} since ${top.leader.date}`)),
-        el("div", { class: "big" }, String(top.leader.wins), el("small", {}, "wins"))),
+          el("h2", {}, topPlayer.name),
+          el("p", { class: "by" }, `Best verified runs across ${decksClaimed(topPlayer)}`)),
+        el("div", { class: "big" }, String(topPlayer.total), el("small", {}, "total wins"))),
       el("div", { class: "filters" }, chips),
       grid,
+      el("div", { class: "section-head" },
+        el("h2", {}, "Player standings"),
+        el("span", {}, `${players.length} players · best run per deck counts`)),
+      pagedPlayers(onPage => el("ol", { class: "table" }, onPage.map(player =>
+        el("li", {}, el("a", { class: player.rank <= 3 ? "prow medalist" : "prow", href: playerHref(player.name) },
+          el("span", { class: "rank" }, String(player.rank)),
+          el("span", { class: "pname" }, player.name),
+          el("span", { class: "claimed" }, decksClaimed(player)),
+          el("span", { class: "ptotal" }, String(player.total), el("span", {}, player.total === 1 ? "win" : "wins")),
+        ))))),
     )
   }
 
   function renderDetail(root, deck) {
     const heights = [190, 140, 105]
-    const colours = ["#f2c230", "#c9d1d9", "#d08a4e"]
     root.append(
       el("a", { class: "back", href: "#/" }, "← All decks"),
       el("div", { class: "hero deck", style: gradient(deck) },
@@ -155,8 +187,10 @@
             el("span", { class: "tag", style: `--c:${HOUSES[house].color}` }, icon(house), HOUSES[house].name))))),
       el("ol", { class: "podium" }, MEDALS.map((medal, index) => {
         const result = deck.results[index]
-        return el("li", { class: result ? "step" : "step empty", style: `--h:${heights[index]}px;--m:${colours[index]}` },
-          el("span", { class: "name" }, result ? result.player : "Unclaimed"),
+        return el("li", { class: result ? "step" : "step empty", style: `--h:${heights[index]}px;--m:${MEDAL_COLOURS[index]}` },
+          result
+            ? el("a", { class: "name", href: playerHref(result.player) }, result.player)
+            : el("span", { class: "name" }, "Unclaimed"),
           el("span", { class: "date" }, result ? result.date : " "),
           el("div", { class: "block" },
             el("b", {}, result ? String(result.wins) : "–"),
@@ -164,6 +198,28 @@
         )
       })),
       el("p", { class: "center" }, el("a", { class: "submit", href: deckHref(deck) }, "Submit a result for this deck")),
+    )
+  }
+
+  function renderPlayer(root, player) {
+    root.append(
+      el("a", { class: "back", href: "#/" }, "← Leaderboard"),
+      el("div", { class: "hero", style: CHAMPION_GRADIENT },
+        el("div", {},
+          el("p", { class: "eyebrow" }, `Rank #${player.rank}`),
+          el("h2", {}, player.name),
+          el("p", { class: "by" }, `Best verified runs across ${decksClaimed(player)}`)),
+        el("div", { class: "big" }, String(player.total), el("small", {}, "total wins"))),
+      el("ol", { class: "grid" }, player.bounties.map(bounty =>
+        el("li", {}, el("a", { class: "card", href: deckHref(bounty.deck), style: gradient(bounty.deck) },
+          el("div", { class: "card-top" },
+            icons(bounty.deck),
+            bounty.medal !== null && el("span", { class: "medal-pill", style: `--m:${MEDAL_COLOURS[bounty.medal]}` }, MEDALS[bounty.medal])),
+          el("h3", {}, bounty.deck.name),
+          el("div", { class: "card-foot" },
+            el("div", { class: "num" }, String(bounty.wins), el("span", {}, bounty.wins === 1 ? "win" : "wins")),
+            el("div", { class: "who" }, el("small", {}, "Claimed"), bounty.date)),
+        )))),
     )
   }
 
@@ -178,7 +234,7 @@
     ]
   })
 
-  KFO.mount(renderList, renderDetail)
+  KFO.mount({ list: renderList, deck: renderDetail, player: renderPlayer })
 }
 </script>
 </body>

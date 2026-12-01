@@ -54,6 +54,20 @@
   .place.empty .who { color: #9a9486; font-weight: 500; font-style: italic; font-size: 1.05rem; }
   .submit { display: block; text-align: center; margin-top: 20px; padding: 11px; background: #b3410e; color: #fffdf7; font-weight: 600; }
   .submit:hover { background: #8f330a; }
+  .index h2.players-title { margin-top: 34px; }
+  .prow { display: grid; grid-template-columns: 1.8em 1fr auto 2.2em; gap: 10px; align-items: center; padding: 9px 8px; border-bottom: 1px solid #cfc8b6; }
+  .prow:hover { background: #ece7d9; }
+  .prow[aria-current="true"] { background: #1d1b17; color: #f5f2ea; }
+  .prow[aria-current="true"] .holder, .prow[aria-current="true"] .no { color: #cfc8b6; }
+  .pager { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; color: #6a655a; }
+  .pager button { font: inherit; letter-spacing: inherit; text-transform: inherit; font-weight: 600; color: #b3410e; background: none; border: none; cursor: pointer; }
+  .pager button:hover:not(:disabled) { text-decoration: underline; }
+  .pager button:disabled { color: #cfc8b6; cursor: default; }
+  .place a.who:hover, .place a .deck-link:hover { text-decoration: underline; }
+  .place .houses { vertical-align: -5px; margin-right: 6px; }
+  .total { display: flex; align-items: baseline; gap: 10px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid #cfc8b6; }
+  .total b { font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: 3.2rem; line-height: 1; }
+  .total span { color: #6a655a; }
   .note { margin-top: 12px; font-size: .82rem; color: #6a655a; text-align: center; }
 </style>
 </head>
@@ -69,15 +83,16 @@
 <script src="shared.js"></script>
 <script>
 { // Block scope, so the "top" binding below does not clash with window.top.
-  const { el, icons, icon, wins, pad, HOUSES, MEDALS, decks, top, deckHref } = KFO
+  const { el, icons, icon, wins, pad, HOUSES, MEDALS, decks, topPlayer, deckHref, playerHref, decksClaimed, pagedPlayers } = KFO
+  const MEDAL_COLOURS = ["#a47800", "#6c7682", "#9a5a2a"]
 
   document.getElementById("strip-top").textContent =
-    `Highest bounty: ${top.leader.player}, ${wins(top.leader.wins)} with ${top.name}`
+    `Highest bounty: ${topPlayer.name}, ${wins(topPlayer.total)} across ${decksClaimed(topPlayer)}`
 
-  // List and deck share one screen here. With no deck chosen, the panel
+  // List and detail share one screen here. With nothing chosen, the panel
   // shows the highest bounty.
-  function render(root, selected) {
-    const deck = selected || top
+  function render(root, { deck, player }) {
+    const shownPlayer = !deck && (player || topPlayer)
     root.append(el("div", { class: "cols" },
       el("section", { class: "index" },
         el("h2", {}, "The twenty decks"),
@@ -92,28 +107,65 @@
             el("span", { class: "name" }, item.name),
             el("span", { class: "holder" }, item.leader ? item.leader.player : "Unclaimed"),
             el("span", { class: "w" }, item.leader ? String(item.leader.wins) : "–"),
-          ))))),
-      el("aside", { class: "panel" },
-        el("a", { class: "back", href: "#/" }, "← All decks"),
-        el("p", { class: "label" }, deck === top ? "Highest bounty" : "Deck record"),
-        el("h2", {}, deck.name),
-        el("div", { class: "tags" }, deck.houses.map(house =>
-          el("span", { class: "tag" }, icon(house), HOUSES[house].name))),
-        el("ol", { class: "places" }, MEDALS.map((medal, index) => {
-          const result = deck.results[index]
-          const colour = ["#a47800", "#6c7682", "#9a5a2a"][index]
-          return el("li", { class: result ? "place" : "place empty", style: `--m:${colour}` },
-            el("span", { class: "figure" }, result ? String(result.wins) : "–"),
-            el("div", {},
-              el("div", { class: "medal" }, medal),
-              el("div", { class: "who" }, result ? result.player : "Unclaimed"),
-              result && el("div", { class: "meta" }, `${wins(result.wins)} · ${result.date}`)),
-          )
-        })),
-        el("a", { class: "submit", href: deckHref(deck) }, "Submit a result for this deck"),
-        el("p", { class: "note" }, "Ties go to the earlier run."),
-      ),
+          )))),
+        el("h2", { class: "players-title" }, "The bounty hunters"),
+        pagedPlayers(onPage => el("ol", { class: "rows" }, onPage.map(item =>
+          el("li", {}, el("a", {
+            class: "prow",
+            href: playerHref(item.name),
+            "aria-current": item === shownPlayer ? "true" : null,
+          },
+            el("span", { class: "no" }, String(item.rank).padStart(2, "0")),
+            el("span", { class: "name" }, item.name),
+            el("span", { class: "holder" }, decksClaimed(item)),
+            el("span", { class: "w" }, String(item.total)),
+          )))))),
+      shownPlayer ? playerPanel(shownPlayer) : deckPanel(deck),
     ))
+  }
+
+  function playerPanel(player) {
+    return el("aside", { class: "panel" },
+      el("a", { class: "back", href: "#/" }, "← All decks and players"),
+      el("p", { class: "label" }, player === topPlayer ? "Highest bounty" : `Bounty hunter no. ${player.rank}`),
+      el("h2", {}, player.name),
+      el("div", { class: "total" }, el("b", {}, String(player.total)), el("span", {}, `total wins across ${decksClaimed(player)}`)),
+      el("ol", { class: "places" }, player.bounties.map(bounty => {
+        const medalled = bounty.medal !== null
+        return el("li", { class: "place", style: medalled ? `--m:${MEDAL_COLOURS[bounty.medal]}` : "--m:#9a9486" },
+          el("span", { class: "figure" }, String(bounty.wins)),
+          el("div", {},
+            el("div", { class: "medal" }, medalled ? `${MEDALS[bounty.medal]} on this deck` : "Counted run"),
+            el("a", { class: "who", href: deckHref(bounty.deck) }, icons(bounty.deck), bounty.deck.name),
+            el("div", { class: "meta" }, `${wins(bounty.wins)} · ${bounty.date}`)),
+        )
+      })),
+      el("p", { class: "note" }, "Only a player's best run on each deck counts. Ties go to whoever reached the total first."),
+    )
+  }
+
+  function deckPanel(deck) {
+    return el("aside", { class: "panel" },
+      el("a", { class: "back", href: "#/" }, "← All decks"),
+      el("p", { class: "label" }, "Deck record"),
+      el("h2", {}, deck.name),
+      el("div", { class: "tags" }, deck.houses.map(house =>
+        el("span", { class: "tag" }, icon(house), HOUSES[house].name))),
+      el("ol", { class: "places" }, MEDALS.map((medal, index) => {
+        const result = deck.results[index]
+        return el("li", { class: result ? "place" : "place empty", style: `--m:${MEDAL_COLOURS[index]}` },
+          el("span", { class: "figure" }, result ? String(result.wins) : "–"),
+          el("div", {},
+            el("div", { class: "medal" }, medal),
+            result
+              ? el("a", { class: "who", href: playerHref(result.player) }, result.player)
+              : el("div", { class: "who" }, "Unclaimed"),
+            result && el("div", { class: "meta" }, `${wins(result.wins)} · ${result.date}`)),
+        )
+      })),
+      el("a", { class: "submit", href: deckHref(deck) }, "Submit a result for this deck"),
+      el("p", { class: "note" }, "Ties go to the earlier run."),
+    )
   }
 
   KFO.countdown(document.getElementById("timer"), time => time.ended
@@ -121,7 +173,11 @@
     : ["Submissions close in ", el("b", {}, `${time.days} d ${pad(time.hours)} h ${pad(time.minutes)} m ${pad(time.seconds)} s`)])
 
   // Side by side, picking a deck should leave the list where it is.
-  KFO.mount(root => render(root, null), (root, deck) => render(root, deck), {
+  KFO.mount({
+    list: root => render(root, {}),
+    deck: (root, deck) => render(root, { deck }),
+    player: (root, player) => render(root, { player }),
+  }, {
     keepScroll: () => window.matchMedia("(min-width: 940px)").matches,
   })
 }

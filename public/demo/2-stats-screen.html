@@ -41,6 +41,23 @@
   .holder { grid-column: 3; color: #f5d95a; font-size: .88rem; letter-spacing: .05em; text-transform: uppercase; margin-top: -4px; }
   .deck:not(:has(.holder)) .deck-name { padding: .55em 0; }
 
+  .section { text-align: center; font-size: 1.5rem; font-weight: 700; letter-spacing: .14em; margin: 46px 0 12px; color: #f5d95a; }
+  .players { list-style: none; max-width: 760px; margin: 0 auto; display: grid; gap: 2px; }
+  .player { display: grid; grid-template-columns: 2.6em 5.6em 1fr auto; align-items: baseline; gap: 16px; padding: 6px 10px; border: 1px solid transparent; font-size: 1.2rem; }
+  .player:hover, .player:focus-visible { border-color: rgba(245,217,90,.7); background: rgba(0,0,0,.35); outline: none; }
+  .player .rank { color: #f5d95a; font-weight: 700; text-align: right; }
+  .player .claimed { color: rgba(242,236,228,.55); font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
+  .pager { display: flex; justify-content: center; align-items: center; gap: 24px; margin-top: 14px; letter-spacing: .08em; }
+  .pager button { font: inherit; font-weight: 700; text-transform: uppercase; background: none; border: none; color: inherit; cursor: pointer; text-shadow: inherit; }
+  .pager button:hover:not(:disabled) { color: #f5d95a; }
+  .pager button:disabled { opacity: .3; cursor: default; }
+  .subtitle { text-align: center; color: #f5d95a; letter-spacing: .06em; margin-bottom: 30px; text-transform: uppercase; }
+  .place a:hover { color: #f5d95a; }
+  .bounties { list-style: none; max-width: 900px; margin: 0 auto; display: grid; gap: 4px; }
+  .bounty { display: grid; grid-template-columns: 4.5em 5.6em auto 1fr; gap: 16px; align-items: center; padding: 8px 14px; border-bottom: 1px solid rgba(242,236,228,.18); }
+  .bounty:hover, .bounty:focus-visible { background: rgba(0,0,0,.35); outline: none; }
+  .bounty .medal { color: var(--m); font-weight: 700; letter-spacing: .08em; }
+
   .menu { text-align: center; margin-top: 34px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
   .menu a { font-size: 1.7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 18px; }
   .menu a:hover { color: #f5d95a; }
@@ -55,7 +72,7 @@
   .place .medal { color: var(--m); font-weight: 700; letter-spacing: .08em; }
   .place .date { color: rgba(242,236,228,.5); font-size: .9rem; }
   .place.empty { color: rgba(242,236,228,.45); }
-  @media (max-width: 620px) { .place { grid-template-columns: 3.4em 1fr; font-size: 1.1rem; } .place .date { grid-column: 2; } .deck { grid-template-columns: 4.6em auto 1fr; gap: 4px 10px; } .house-icon { width: 26px; height: 26px; } }
+  @media (max-width: 620px) { .place { grid-template-columns: 3.4em 1fr; font-size: 1.1rem; } .place .date { grid-column: 2; } .deck { grid-template-columns: 4.6em auto 1fr; gap: 4px 10px; } .player { grid-template-columns: 2em 4.6em 1fr; gap: 10px; } .player .claimed { display: none; } .bounty { grid-template-columns: 3.4em 4.6em 1fr; gap: 4px 10px; } .bounty .deck-name { grid-column: 2 / -1; } .house-icon { width: 26px; height: 26px; } }
 </style>
 </head>
 <body>
@@ -67,7 +84,9 @@
 <script src="shared.js"></script>
 <script>
 { // Block scope, so the "top" binding below does not clash with window.top.
-  const { el, icons, icon, pad, HOUSES, decks, top, deckHref } = KFO
+  const { el, icons, icon, pad, HOUSES, decks, topPlayer, deckHref, playerHref, decksClaimed, pagedPlayers } = KFO
+  const PLACES = ["1ST", "2ND", "3RD"]
+  const MEDAL_COLOURS = ["#f5d95a", "#d5dbe2", "#d99558"]
 
   // The chain icon the game puts between the count and "win".
   function chain() {
@@ -82,9 +101,9 @@
 
   function renderList(root) {
     root.append(
-      el("a", { class: "best", href: deckHref(top) },
-        el("span", {}, "BEST: ", score(top.leader.wins)), icons(top), el("span", {}, top.name)),
-      el("p", { class: "best-by" }, `HELD BY ${top.leader.player.toUpperCase()}`),
+      el("a", { class: "best", href: playerHref(topPlayer.name) },
+        el("span", {}, "BEST: ", score(topPlayer.total)), el("span", {}, topPlayer.name.toUpperCase())),
+      el("p", { class: "best-by" }, `ACROSS ${decksClaimed(topPlayer).toUpperCase()}`),
       el("ol", { class: "decks" }, decks.map(deck =>
         el("li", {}, el("a", { class: "deck", href: deckHref(deck) },
           deck.leader ? el("span", { class: "score" }, score(deck.leader.wins)) : el("span", { class: "score na" }, "N/A"),
@@ -92,6 +111,14 @@
           el("span", { class: "deck-name" }, deck.name),
           deck.leader && el("span", { class: "holder" }, deck.leader.player),
         )))),
+      el("h2", { class: "section" }, "PLAYERS"),
+      pagedPlayers(onPage => el("ol", { class: "players" }, onPage.map(player =>
+        el("li", {}, el("a", { class: "player", href: playerHref(player.name) },
+          el("span", { class: "rank" }, String(player.rank)),
+          el("span", { class: "score" }, score(player.total)),
+          el("span", {}, player.name),
+          el("span", { class: "claimed" }, decksClaimed(player)),
+        )))), { previousLabel: "◂ Prev", nextLabel: "Next ▸", status: (page, count) => `${page} / ${count}` }),
       el("div", { class: "menu" }, el("a", { href: "#/" }, "Submit a Run")),
     )
   }
@@ -101,13 +128,12 @@
       el("h2", { class: "title" }, deck.name),
       el("div", { class: "title-houses" }, deck.houses.map(house =>
         el("span", { class: "named" }, icon(house), HOUSES[house].name))),
-      el("ol", { class: "places" }, ["1ST", "2ND", "3RD"].map((label, index) => {
+      el("ol", { class: "places" }, PLACES.map((label, index) => {
         const result = deck.results[index]
-        const colour = ["#f5d95a", "#d5dbe2", "#d99558"][index]
-        return el("li", { class: result ? "place" : "place empty", style: `--m:${colour}` },
+        return el("li", { class: result ? "place" : "place empty", style: `--m:${MEDAL_COLOURS[index]}` },
           el("span", { class: "medal" }, label),
           result ? el("span", {}, score(result.wins)) : el("span", {}, "N/A"),
-          el("span", {}, result ? result.player : "Unclaimed"),
+          result ? el("a", { href: playerHref(result.player) }, result.player) : el("span", {}, "Unclaimed"),
           result && el("span", { class: "date" }, result.date),
         )
       })),
@@ -117,11 +143,26 @@
     )
   }
 
+  function renderPlayer(root, player) {
+    root.append(
+      el("h2", { class: "title" }, player.name),
+      el("p", { class: "subtitle" }, `Rank ${player.rank} · `, score(player.total), ` across ${decksClaimed(player)}`),
+      el("ol", { class: "bounties" }, player.bounties.map(bounty =>
+        el("li", {}, el("a", { class: "bounty", href: deckHref(bounty.deck), style: bounty.medal !== null ? `--m:${MEDAL_COLOURS[bounty.medal]}` : null },
+          el("span", { class: "medal" }, bounty.medal !== null ? PLACES[bounty.medal] : ""),
+          el("span", { class: "score" }, score(bounty.wins)),
+          icons(bounty.deck),
+          el("span", { class: "deck-name" }, bounty.deck.name),
+        )))),
+      el("div", { class: "menu" }, el("a", { href: "#/" }, "Back")),
+    )
+  }
+
   KFO.countdown(document.getElementById("timer"), time => time.ended
     ? ["Challenge", el("b", {}, "ENDED")]
     : ["Challenge ends in", el("b", {}, `${time.days}D ${pad(time.hours)}H ${pad(time.minutes)}M ${pad(time.seconds)}S`)])
 
-  KFO.mount(renderList, renderDetail)
+  KFO.mount({ list: renderList, deck: renderDetail, player: renderPlayer })
 }
 </script>
 </body>
