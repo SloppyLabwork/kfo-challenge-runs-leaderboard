@@ -26,6 +26,10 @@ export default {
     // empty for no countdown.
     challengeEndsAt: "2026-12-15T23:59:59Z",
 
+    // The win count that claims a deck's bounty. The first verified run to
+    // reach it, by submission time, claims that deck for good.
+    bountyClaimWins: 10,
+
     // Column headers in the results tab. Matching ignores case and
     // surrounding spaces. Only "proof" is optional.
     columns: {

@@ -1,14 +1,14 @@
 # KFO Challenge Runs Leaderboard
 
-A static leaderboard for the [KeyForge Online](https://gamefound.com/en/projects/yellow-king/keyforge-online) demo's Challenge Runs. It lists the 20 Challenge Run decks with each deck's current record holder, and each deck's page shows its Gold, Silver and Bronze results.
+A static leaderboard for the [KeyForge Online](https://gamefound.com/en/projects/yellow-king/keyforge-online) demo's Challenge Runs. Players race to collect the most wins across the 20 Challenge Run decks. The main page lists every deck's record holder and promotes the player with the most total wins as the Highest Bounty. Each deck's page shows its Gold, Silver and Bronze results and who claimed its bounty, and each player's page shows the runs that make up their total.
 
 Results come from a Google Sheet fed by a Google Form. Moderators verify rows in the sheet, and only verified rows appear on the site.
 
 ## How results are ranked
 
-- More wins ranks higher.
-- Ties go to the earlier submission.
-- A player can hold more than one rank on the same deck.
+- **Decks:** more wins ranks higher, and ties go to the earlier submission. A player can hold more than one rank on the same deck.
+- **Players:** a player's total is the sum of their best verified run on each deck. Ties go to whoever completed their total first. Player names match regardless of case.
+- **Bounties:** the first verified run, by submission time, to reach `bountyClaimWins` wins (10 by default) claims that deck's bounty. Claimed decks are starred on the main page, and the claimer is shown on the deck's page even if later runs push them out of the top three.
 - Rows that are not marked verified are hidden. A deck's page shows how many submissions are awaiting verification.
 
 ## Google Sheet setup
@@ -26,7 +26,7 @@ The site reads these columns from the results tab:
 | **Player Name** | Shown on the leaderboard. |
 | **Deck** | The deck's name. Matching ignores case, punctuation and quote style. |
 | **Wins** | The number of wins in the run. |
-| **Proof** | Optional link to a screenshot or video. Only `http(s)` links are shown. |
+| **Proof** | Optional link to a screenshot or video, for moderators checking a result. It is not shown on the site. |
 | **Verified** | The row counts when this is `TRUE`, `yes`, `y`, `1`, `x` or `verified`. |
 
 If your form's question titles differ, change the column names in `leaderboard.config.js`. Everything in the sheet is publicly readable, so don't collect anything in it that you wouldn't publish.
@@ -43,21 +43,13 @@ Settings live in [`leaderboard.config.js`](leaderboard.config.js). Each can be o
 | `formUrl` | `VITE_FORM_URL` | `FORM_URL` | Link to the submission form |
 | `formDeckEntryId` | `VITE_FORM_DECK_ENTRY_ID` | `FORM_DECK_ENTRY_ID` | Optional. The form's entry ID for the deck question, e.g. `entry.123456789`, so links from a deck's page pre-select that deck |
 | `challengeEndsAt` | `VITE_CHALLENGE_ENDS_AT` | `CHALLENGE_ENDS_AT` | When submissions close, e.g. `2026-12-15T23:59:59-05:00`. The header counts down to it. Leave empty for no countdown |
+| `bountyClaimWins` | `VITE_BOUNTY_CLAIM_WINS` | `BOUNTY_CLAIM_WINS` | The win count that claims a deck's bounty. Defaults to `10` |
 
 While `sheetId` is empty the site shows bundled sample data with a banner saying so. While `formUrl` is empty the submit buttons are hidden.
 
 To find the deck entry ID, open the form's menu, choose **Get pre-filled link**, pick a deck, and copy the `entry.NNN` name from the generated link.
 
 For testing, `?sheetId=...` in the page URL overrides the configured sheet.
-
-## Design demos
-
-`public/demo/` holds six alternative designs for the leaderboard, from a close copy of the display mock to looser takes. They use made-up results and don't read the spreadsheet.
-
-- Locally, open `public/demo/index.html` in a browser. No build or server is needed. With `npm run dev` running they are also at `/demo/index.html`.
-- Deployed, they are published alongside the site at `<site URL>/demo/`.
-
-Each design is one self-contained HTML file. `shared.js` holds the sample data and the helpers they share.
 
 ## Development
 
@@ -72,8 +64,7 @@ npm run build   # production build in dist/
 
 ## Deploying to GitHub Pages
 
-The workflow in `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`. It publishes the leaderboard at the site root and the design demos under `/demo/`.
-
+The workflow in `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`. 
 1. In the repository, go to **Settings > Pages** and set **Source** to **GitHub Actions**.
 2. Optionally add the repository variables above under **Settings > Secrets and variables > Actions > Variables**.
 3. Push to `main`.

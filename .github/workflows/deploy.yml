@@ -35,6 +35,7 @@ jobs:
           VITE_FORM_URL: ${{ vars.FORM_URL }}
           VITE_FORM_DECK_ENTRY_ID: ${{ vars.FORM_DECK_ENTRY_ID }}
           VITE_CHALLENGE_ENDS_AT: ${{ vars.CHALLENGE_ENDS_AT }}
+          VITE_BOUNTY_CLAIM_WINS: ${{ vars.BOUNTY_CLAIM_WINS }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

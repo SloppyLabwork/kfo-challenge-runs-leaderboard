@@ -6,23 +6,30 @@
   <link rel="icon" type="image/svg+xml" href="https://sloppylabwork.com/static/img/favicon-5.0.a9729bca6698.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,900&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
   <title>Challenge Run Leaderboard</title>
 </head>
 <body>
-  <div id="app">
-    <p id="sample-banner" hidden>Showing sample data. Set a sheet ID in leaderboard.config.js to show real results.</p>
-    <header class="site-header">
+  <div class="bands" aria-hidden="true">
+    <div class="band b1"></div><div class="band b2"></div><div class="band b3"></div>
+    <div class="band b4"></div><div class="band b5"></div><div class="band b6"></div>
+  </div>
+  <p id="sample-banner" hidden>Showing sample data. Set a sheet ID in leaderboard.config.js to show real results.</p>
+  <div class="stage">
+    <header class="top">
+      <h1 id="site-title" class="visually-hidden">Challenge Run Leaderboard</h1>
       <a href="#/" class="logo-link"><img src="./img/kfo-logo.png" alt="KeyForge Online" class="logo"></a>
-      <div class="title-block">
-        <h1 id="site-title">Challenge Run Leaderboard</h1>
-        <p id="countdown" hidden></p>
-      </div>
+      <div class="bounty" id="highest-bounty"></div>
     </header>
     <div id="content"></div>
     <footer class="site-footer">
-      A fan-run leaderboard for the KeyForge Online demo&rsquo;s Challenge Runs. Results are verified by moderators before they appear.
+      <nav id="site-nav" aria-label="Site"></nav>
+      <p>A fan-run leaderboard for the KeyForge Online demo&rsquo;s Challenge Runs. Results are verified by moderators before they appear.</p>
     </footer>
+  </div>
+  <div class="hud">
+    <p class="timer" id="countdown" hidden></p>
+    <div class="wordmark" aria-hidden="true"><span class="w1">Bounty</span><span class="w2">Hunt!</span></div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>

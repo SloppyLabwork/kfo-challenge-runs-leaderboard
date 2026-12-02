@@ -65,9 +65,9 @@ export function compareResults(a, b) {
 
 /**
  * Rank verified results for each deck. Returns a Map of deck id to
- * { ranked, pendingCount }. A player may appear more than once.
+ * { ranked, pendingCount, claim }. A player may appear more than once.
  */
-export function buildLeaderboard(decks, results) {
+export function buildLeaderboard(decks, results, { bountyClaimWins = Infinity } = {}) {
     const byDeckKey = new Map(
         decks.map(deck => [normalizeName(deck.name), { ranked: [], pendingCount: 0 }]),
     )
@@ -83,19 +83,61 @@ export function buildLeaderboard(decks, results) {
     for (const deck of decks) {
         const entry = byDeckKey.get(normalizeName(deck.name))
         entry.ranked.sort(compareResults)
+        entry.claim = findBountyClaim(entry.ranked, bountyClaimWins)
         board.set(deck.id, entry)
     }
     return board
 }
 
-/** The single best verified result across all decks, or null. */
-export function findTopResult(decks, board) {
-    let best = null
+const playerKey = name => name.trim().toLowerCase()
+
+export const playerId = name => encodeURIComponent(playerKey(name))
+
+const isEarlierSubmission = (a, b) =>
+    a.time !== null && b.time !== null && a.time !== b.time ? a.time < b.time : a.order < b.order
+
+/**
+ * The first verified run, by submission time, that reaches `claimWins`.
+ * That run claims the deck's bounty even if later runs beat it.
+ */
+export function findBountyClaim(ranked, claimWins) {
+    return ranked
+        .filter(result => result.wins >= claimWins)
+        .reduce((earliest, result) => (!earliest || isEarlierSubmission(result, earliest) ? result : earliest), null)
+}
+
+/**
+ * Rank players by the sum of their best verified run on each deck.
+ * Ties go to whoever completed that total first.
+ */
+export function buildStandings(decks, board) {
+    const playersByKey = new Map()
     for (const deck of decks) {
-        const leader = board.get(deck.id).ranked[0]
-        if (leader && (!best || compareResults(leader, best.result) < 0)) {
-            best = { deck, result: leader }
-        }
+        board.get(deck.id).ranked.forEach((result, place) => {
+            const key = playerKey(result.player)
+            if (!playersByKey.has(key)) {
+                playersByKey.set(key, { id: playerId(result.player), name: result.player, bounties: [] })
+            }
+            const player = playersByKey.get(key)
+            const alreadyCountedThisDeck = player.bounties.some(bounty => bounty.deck === deck)
+            if (!alreadyCountedThisDeck) player.bounties.push({ deck, result, place })
+        })
     }
-    return best
+
+    const players = [...playersByKey.values()]
+    for (const player of players) {
+        player.bounties.sort((a, b) => compareResults(a.result, b.result))
+        player.total = player.bounties.reduce((sum, bounty) => sum + bounty.result.wins, 0)
+        player.completedBy = player.bounties
+            .map(bounty => bounty.result)
+            .reduce((latest, result) => (isEarlierSubmission(latest, result) ? result : latest))
+    }
+
+    players.sort((a, b) => {
+        if (a.total !== b.total) return b.total - a.total
+        if (a.completedBy === b.completedBy) return 0
+        return isEarlierSubmission(a.completedBy, b.completedBy) ? -1 : 1
+    })
+    players.forEach((player, index) => { player.rank = index + 1 })
+    return players
 }

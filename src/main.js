@@ -2,59 +2,71 @@ import "./styles.css"
 import { config } from "./config.js"
 import { DECKS } from "./decks.js"
 import { fetchResultsCsv } from "./fetchSheetData.js"
-import { parseResults, buildLeaderboard, findTopResult } from "./leaderboard.js"
-import { renderList, renderDetail, renderNotFound, renderMessage } from "./render.js"
+import { parseResults, buildLeaderboard, buildStandings } from "./leaderboard.js"
+import {
+    renderList, renderDeck, renderPlayer, renderAbout, renderNotFound, renderMessage,
+    renderHighestBounty, renderSiteNav,
+} from "./render.js"
 import { startCountdown } from "./countdown.js"
 
 const content = document.getElementById("content")
-const titleElement = document.getElementById("site-title")
-const sampleBanner = document.getElementById("sample-banner")
 
 let board = null
+let players = []
 
-function show(view) {
+function show(view, pageTitle) {
+    document.title = pageTitle ? `${pageTitle} – ${config.title}` : config.title
     content.replaceChildren(view)
-}
-
-function route() {
-    if (!board) return
-
-    const match = window.location.hash.match(/^#\/deck\/([^/?]+)/)
-    if (!match) {
-        document.title = config.title
-        show(renderList({ decks: DECKS, board, topResult: findTopResult(DECKS, board), config }))
-        return
-    }
-
-    const deck = DECKS.find(candidate => candidate.id === decodeURIComponent(match[1]))
-    if (!deck) {
-        show(renderNotFound())
-        return
-    }
-
-    document.title = `${deck.name} – ${config.title}`
-    show(renderDetail({ deck, entry: board.get(deck.id), config }))
     window.scrollTo(0, 0)
 }
 
-async function initialize() {
-    titleElement.textContent = config.title
-    document.title = config.title
-    sampleBanner.hidden = Boolean(config.sheetId)
-    startCountdown(document.getElementById("countdown"), config.challengeEndsAt)
-    show(renderMessage("Loading results…"))
+function route() {
+    const [, kind, id] = window.location.hash.match(/^#\/(deck|player|about)(?:\/([^/?]+))?/) || []
 
+    if (kind === "about") return show(renderAbout(), "About")
+    if (!board) return
+
+    if (kind === "deck") {
+        const deck = DECKS.find(candidate => candidate.id === id)
+        if (!deck) return show(renderNotFound(), "Not found")
+        return show(renderDeck({ deck, entry: board.get(deck.id), config }), deck.name)
+    }
+
+    if (kind === "player") {
+        const player = players.find(candidate => candidate.id === id)
+        if (!player) return show(renderNotFound(), "Not found")
+        return show(renderPlayer({ player, board }), player.name)
+    }
+
+    show(renderList({ decks: DECKS, board, config }))
+}
+
+async function loadResults() {
     try {
         const csv = await fetchResultsCsv(config)
-        board = buildLeaderboard(DECKS, parseResults(csv, config.columns))
+        board = buildLeaderboard(DECKS, parseResults(csv, config.columns), config)
+        players = buildStandings(DECKS, board)
     } catch (err) {
         console.error(err)
         show(renderMessage(err.message || "Something went wrong loading results.", "message error"))
-        return
+        return false
     }
+    document.getElementById("highest-bounty").replaceChildren(...renderHighestBounty(players[0]))
+    return true
+}
 
+async function initialize() {
+    document.getElementById("site-title").textContent = config.title
+    document.getElementById("sample-banner").hidden = Boolean(config.sheetId)
+    document.getElementById("site-nav").replaceChildren(...renderSiteNav(config).filter(Boolean))
+    startCountdown(document.getElementById("countdown"), config.challengeEndsAt)
     window.addEventListener("hashchange", route)
-    route()
+
+    const onAboutPage = window.location.hash.startsWith("#/about")
+    if (onAboutPage) route()
+    else show(renderMessage("Loading results…"))
+
+    if (await loadResults()) route()
 }
 
 initialize()

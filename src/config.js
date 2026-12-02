@@ -15,5 +15,6 @@ export const config = {
     formUrl: pick(env.VITE_FORM_URL, defaults.formUrl),
     formDeckEntryId: pick(env.VITE_FORM_DECK_ENTRY_ID, defaults.formDeckEntryId),
     challengeEndsAt: pick(env.VITE_CHALLENGE_ENDS_AT, defaults.challengeEndsAt),
+    bountyClaimWins: Number.parseInt(pick(env.VITE_BOUNTY_CLAIM_WINS, String(defaults.bountyClaimWins)), 10),
     columns: defaults.columns,
 }

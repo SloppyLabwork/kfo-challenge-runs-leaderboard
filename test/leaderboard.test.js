@@ -3,11 +3,13 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { DECKS } from "../src/decks.js"
 import defaults from "../leaderboard.config.js"
-import { parseResults, buildLeaderboard, findTopResult, normalizeName } from "../src/leaderboard.js"
+import { parseResults, buildLeaderboard, buildStandings, normalizeName } from "../src/leaderboard.js"
 
 const columns = defaults.columns
 const HEADER = "Timestamp,Player Name,Deck,Wins,Proof,Verified\n"
-const board = rows => buildLeaderboard(DECKS, parseResults(HEADER + rows, columns))
+const board = (rows, options = { bountyClaimWins: 10 }) =>
+    buildLeaderboard(DECKS, parseResults(HEADER + rows, columns), options)
+const standings = rows => buildStandings(DECKS, board(rows)).map(p => `${p.name}:${p.total}`)
 const ranked = (b, id) => b.get(id).ranked.map(r => `${r.player}:${r.wins}`)
 
 test("there are 20 decks with unique ids, names and house sets", () => {
@@ -87,12 +89,57 @@ test("a missing required column is reported", () => {
     )
 })
 
-test("sample data yields the expected top result", () => {
+test("a player's total counts only their best verified run on each deck", () => {
+    assert.deepEqual(standings(
+        "11/24/2026 08:00:00,Ana,The Onyx Pilgrim,5,,TRUE\n" +
+        "11/25/2026 08:00:00,Ana,The Onyx Pilgrim,7,,TRUE\n" +
+        '11/25/2026 09:00:00,Ana,"Ozmund, Wicked Thief",3,,TRUE\n' +
+        '11/25/2026 10:00:00,Ana,"Ozmund, Wicked Thief",9,,FALSE\n' +
+        "11/26/2026 08:00:00,Ben,The Onyx Pilgrim,8,,TRUE\n",
+    ), ["Ana:10", "Ben:8"])
+})
+
+test("player names match regardless of case and surrounding spaces", () => {
+    assert.deepEqual(standings(
+        "11/24/2026 08:00:00,Ana,The Onyx Pilgrim,5,,TRUE\n" +
+        '11/25/2026 08:00:00, ana ,"Ozmund, Wicked Thief",3,,TRUE\n',
+    ), ["Ana:8"])
+})
+
+test("tied totals go to whoever completed theirs first", () => {
+    assert.deepEqual(standings(
+        "11/24/2026 08:00:00,Late,The Onyx Pilgrim,3,,TRUE\n" +
+        '11/27/2026 08:00:00,Late,"Ozmund, Wicked Thief",3,,TRUE\n' +
+        "11/25/2026 08:00:00,Early,The Onyx Pilgrim,6,,TRUE\n",
+    ), ["Early:6", "Late:6"])
+})
+
+test("the first verified run to reach the threshold claims the bounty", () => {
+    const b = board(
+        "11/24/2026 08:00:00,Pending,The Onyx Pilgrim,14,,FALSE\n" +
+        "11/25/2026 08:00:00,Claimer,The Onyx Pilgrim,10,,TRUE\n" +
+        "11/26/2026 08:00:00,Bigger,The Onyx Pilgrim,13,,TRUE\n" +
+        "11/27/2026 08:00:00,Short,Sir Hurgrid Grimlash,9,,TRUE\n",
+    )
+    assert.equal(b.get("the-onyx-pilgrim").claim.player, "Claimer")
+    assert.equal(b.get("sir-hurgrid-grimlash").claim, null)
+})
+
+test("the claim threshold is configurable", () => {
+    const b = board("11/27/2026 08:00:00,Ana,Sir Hurgrid Grimlash,5,,TRUE\n", { bountyClaimWins: 5 })
+    assert.equal(b.get("sir-hurgrid-grimlash").claim.player, "Ana")
+})
+
+test("sample data shows claims, pending runs and many players", () => {
     const csv = readFileSync(new URL("../public/sample-results.csv", import.meta.url), "utf8")
-    const b = buildLeaderboard(DECKS, parseResults(csv, columns))
-    const top = findTopResult(DECKS, b)
-    assert.equal(top.deck.id, "the-onyx-pilgrim")
-    assert.equal(top.result.player, "KeyCharger")
-    assert.deepEqual(ranked(b, "ozmund-wicked-thief").slice(0, 3), ["KeyCharger:5", "SampleArchon:5", "SampleArchon:3"])
+    const b = buildLeaderboard(DECKS, parseResults(csv, columns), { bountyClaimWins: 10 })
+    const players = buildStandings(DECKS, b)
+    assert.equal(players[0].name, "KeyCharger")
+    assert.ok(players.length > 20)
+    assert.equal(b.get("the-onyx-pilgrim").claim.player, "Glimmer")
+    assert.ok(!b.get("the-onyx-pilgrim").ranked.slice(0, 3).some(r => r.player === "Glimmer"))
+    assert.equal(b.get("riku-the-giant-of-boltwick").claim.player, "Vexa")
+    assert.equal(b.get("ozmund-wicked-thief").claim, null)
+    assert.deepEqual(ranked(b, "ozmund-wicked-thief").slice(0, 3), ["KeyCharger:5", "SampleArchon:5", "Halacor:4"])
     assert.equal(b.get("ozmund-wicked-thief").pendingCount, 1)
 })

@@ -1,13 +1,74 @@
 Timestamp,Player Name,Deck,Wins,Proof,Verified
-11/24/2026 18:02:11,SampleArchon,"Ozmund, Wicked Thief",3,https://example.com/proof/1,TRUE
-11/24/2026 19:40:53,KeyCharger,"Ozmund, Wicked Thief",5,https://example.com/proof/2,TRUE
-11/25/2026 08:15:00,SampleArchon,"Ozmund, Wicked Thief",5,,TRUE
-11/25/2026 09:30:27,AemberGoblin,"Ozmund, Wicked Thief",2,,TRUE
-11/25/2026 12:11:42,KeyCharger,The Onyx Pilgrim,7,https://example.com/proof/3,TRUE
-11/26/2026 21:05:19,NiffleFan,The Onyx Pilgrim,4,,TRUE
-11/27/2026 10:44:08,AemberGoblin,The Knight that Outwits the Moon,6,,TRUE
-11/27/2026 14:20:36,NiffleFan,"Drezzin ""Dead Sync"" Mossbeard",1,,TRUE
-11/28/2026 16:58:02,SampleArchon,Sir Hurgrid Grimlash,4,,TRUE
-11/29/2026 11:12:45,KeyCharger,"Nim ""Lava Ball"" Fullmoon",3,,TRUE
-11/30/2026 20:31:14,NiffleFan,"Ozmund, Wicked Thief",9,,FALSE
-12/1/2026 07:48:50,AemberGoblin,Quillax the Gallantly Fuzzy,2,,
+11/24/2026 17:05:00,NiffleFan,That which Furiously Howls at Fear,3,,TRUE
+11/24/2026 18:02:37,SampleArchon,"Ozmund, Wicked Thief",3,,TRUE
+11/24/2026 19:40:14,KeyCharger,"Ozmund, Wicked Thief",5,,TRUE
+11/25/2026 08:15:51,SampleArchon,"Ozmund, Wicked Thief",5,,TRUE
+11/25/2026 09:30:28,AemberGoblin,"Ozmund, Wicked Thief",2,,TRUE
+11/25/2026 12:11:05,KeyCharger,The Onyx Pilgrim,7,,TRUE
+11/25/2026 19:20:42,Pip Swiftfoot,Sir Hurgrid Grimlash,2,,TRUE
+11/25/2026 21:40:19,KeyCharger,That which Furiously Howls at Fear,5,,TRUE
+11/26/2026 09:30:56,Glimmer,The Onyx Pilgrim,10,https://example.com/proof/onyx-glimmer,TRUE
+11/26/2026 13:20:33,AemberGoblin,Nimble Mosswick of the Seventh Pit,5,,TRUE
+11/26/2026 14:05:10,KeyCharger,"Riku, the Giant of Boltwick",6,,TRUE
+11/26/2026 15:45:47,Grumpus,"Bexley, the Templar of Mount Wallop",3,,TRUE
+11/26/2026 18:10:24,Vexa,Doc Malgrith Bannerbreak,4,,TRUE
+11/26/2026 20:15:01,Ronnie Riptide,"Nim ""Lava Ball"" Fullmoon",2,,TRUE
+11/26/2026 21:05:38,NiffleFan,The Onyx Pilgrim,4,,TRUE
+11/27/2026 08:45:15,Wild Wormhole,The Feral Herald of Dustfall Prison,3,,TRUE
+11/27/2026 09:40:52,Tidecaller,Doc Malgrith Bannerbreak,3,,TRUE
+11/27/2026 10:15:29,NiffleFan,That which Furiously Howls at Fear,6,,TRUE
+11/27/2026 10:44:06,AemberGoblin,The Knight that Outwits the Moon,6,,TRUE
+11/27/2026 12:30:43,ArchonAda,Infernal Tobrand of Cogmire Academy,4,,TRUE
+11/27/2026 13:33:20,Mulligan Mike,The Druid that Challenges Heaven,3,,TRUE
+11/27/2026 14:20:57,NiffleFan,"Drezzin ""Dead Sync"" Mossbeard",1,,TRUE
+11/27/2026 16:40:34,Glimmer,The Onyx Pilgrim,3,,TRUE
+11/27/2026 17:35:11,Vexa,Nimble Mosswick of the Seventh Pit,4,,TRUE
+11/27/2026 20:50:48,Vexa,"Riku, the Giant of Boltwick",6,,TRUE
+11/28/2026 09:05:25,Old Bruno,The Druid that Challenges Heaven,2,,TRUE
+11/28/2026 10:00:02,Halacor,"Ozmund, Wicked Thief",4,,TRUE
+11/28/2026 11:11:39,ChainBreaker,"Riku, the Giant of Boltwick",4,,TRUE
+11/28/2026 14:10:16,Mulligan Mike,Quillax the Gallantly Fuzzy,2,,TRUE
+11/28/2026 15:00:53,Vexa,Infernal Tobrand of Cogmire Academy,5,,TRUE
+11/28/2026 15:30:30,Tidecaller,"Thistle ""Footnote"" Silvertongue",2,,TRUE
+11/28/2026 16:58:07,SampleArchon,Sir Hurgrid Grimlash,4,,TRUE
+11/28/2026 18:45:44,KeyCharger,The Onyx Pilgrim,12,https://example.com/proof/onyx-kc,TRUE
+11/28/2026 19:15:21,Dodger Dan,Nimble Mosswick of the Seventh Pit,3,,TRUE
+11/28/2026 20:02:58,LordOfChains,Doc Malgrith Bannerbreak,2,,TRUE
+11/28/2026 21:15:35,LordOfChains,The Knight that Outwits the Moon,3,,TRUE
+11/28/2026 22:30:12,Ember Witch,That which Furiously Howls at Fear,2,,TRUE
+11/29/2026 08:00:49,Vexa,"Riku, the Giant of Boltwick",10,https://example.com/proof/riku-vexa,TRUE
+11/29/2026 09:55:26,Sir Bluffington,Nimble Mosswick of the Seventh Pit,1,,TRUE
+11/29/2026 11:12:03,KeyCharger,"Nim ""Lava Ball"" Fullmoon",3,,TRUE
+11/29/2026 11:30:40,Mulligan Mike,Sir Hurgrid Grimlash,4,,TRUE
+11/29/2026 12:40:17,SampleArchon,"Thistle ""Footnote"" Silvertongue",6,,TRUE
+11/29/2026 13:00:54,Brammo,Doc Malgrith Bannerbreak,1,,TRUE
+11/29/2026 13:05:31,Ember Witch,The Knight that Outwits the Moon,3,,TRUE
+11/29/2026 13:20:08,NiffleFan,The Onyx Pilgrim,11,,TRUE
+11/29/2026 17:50:45,Dust Pixie,The Druid that Challenges Heaven,2,,TRUE
+11/29/2026 18:25:22,Snarette,Isolde the Loudly Untrustworthy,2,,TRUE
+11/29/2026 18:40:59,SampleArchon,Infernal Tobrand of Cogmire Academy,2,,TRUE
+11/29/2026 19:30:36,LordOfChains,"Riku, the Giant of Boltwick",8,,TRUE
+11/29/2026 20:20:13,Mighty Javelin,Quillax the Gallantly Fuzzy,1,,TRUE
+11/29/2026 22:10:50,Tocsin,"Drezzin ""Dead Sync"" Mossbeard",2,,TRUE
+11/30/2026 08:12:27,Vexa,Sir Hurgrid Grimlash,1,,TRUE
+11/30/2026 10:10:04,Pip Swiftfoot,The Knight that Outwits the Moon,1,,TRUE
+11/30/2026 10:20:41,SampleArchon,The Onyx Pilgrim,4,,TRUE
+11/30/2026 12:00:18,AemberGoblin,"Bexley, the Templar of Mount Wallop",2,,TRUE
+11/30/2026 12:50:55,KeyCharger,Nimble Mosswick of the Seventh Pit,4,,TRUE
+11/30/2026 14:14:32,Myx,Infernal Tobrand of Cogmire Academy,1,,TRUE
+11/30/2026 15:25:09,Quixo Fan,"Vat, the Paladin of Dimwick",2,,TRUE
+11/30/2026 16:05:46,SampleArchon,The Onyx Pilgrim,11,,TRUE
+11/30/2026 16:30:23,Krump Kid,"Drezzin ""Dead Sync"" Mossbeard",1,,TRUE
+11/30/2026 18:05:00,Lady Loot,Quillax the Gallantly Fuzzy,2,,TRUE
+11/30/2026 19:00:37,NiffleFan,"Thistle ""Footnote"" Silvertongue",5,,TRUE
+11/30/2026 20:31:14,LordOfChains,The Feral Herald of Dustfall Prison,4,,TRUE
+11/30/2026 20:31:51,NiffleFan,"Ozmund, Wicked Thief",13,,FALSE
+11/30/2026 21:00:28,Ganger Gus,Isolde the Loudly Untrustworthy,1,,TRUE
+11/30/2026 22:10:05,LordOfChains,"Riku, the Giant of Boltwick",12,https://example.com/proof/riku-loc,TRUE
+12/1/2026 07:48:42,AemberGoblin,"Nim ""Lava Ball"" Fullmoon",3,,TRUE
+12/1/2026 07:48:19,AemberGoblin,Quillax the Gallantly Fuzzy,2,,
+12/1/2026 08:30:56,Brammo,"Thistle ""Footnote"" Silvertongue",2,,TRUE
+12/1/2026 09:10:33,Lady Loot,"Bexley, the Templar of Mount Wallop",1,,TRUE
+12/1/2026 10:05:10,Mulligan Mike,The Feral Herald of Dustfall Prison,2,,TRUE
+12/1/2026 11:40:47,Zyx,"Vat, the Paladin of Dimwick",1,,TRUE
+12/1/2026 12:15:24,Tidecaller,Light of the Radiant Crown,4,,
